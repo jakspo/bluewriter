@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <title>Blue Writer | v7.5</title>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
+        body { 
+            font-family: 'Jost', sans-serif; 
+            transition: background 0.5s; 
+            display: grid;
+            grid-template-columns: 1fr minmax(auto, 1000px) 1fr;
+        }
+        
+        body.paper { background: #fcfcfc; color: #1a1a1a; }
+        body.night { background: #121212; color: #f0f0f0; }
+        body.klein { background: #002fa7; color: #f5f5dc; }
+
+        .toolbar-wrapper {
+            position: fixed; top: 30px; left: 0; width: 100%;
+            display: flex; justify-content: center; z-index: 1000;
+            pointer-events: none;
+        }
+
+        .toolbar {
+            background: rgba(150, 150, 150, 0.15);
+            padding: 10px 35px; border-radius: 50px; 
+            backdrop-filter: blur(20px);
+            display: flex; gap: 25px; align-items: center; 
+            border: 1px solid rgba(128,128,128,0.2);
+            pointer-events: auto;
+        }
+
+        button, select {
+            background: none; border: none; color: inherit; 
+            font-family: 'Jost', sans-serif; cursor: pointer; 
+            font-size: 14px; font-weight: 500; letter-spacing: 1px; outline: none;
+            opacity: 0.5; transition: all 0.2s;
+        }
+
+        button.active { opacity: 1 !important; font-weight: 700; }
+        button:hover { opacity: 1; }
+
+        .container { grid-column: 2; width: 100%; margin-top: 140px; padding-bottom: 150px; }
+        
+        #editor {
+            width: 100%; min-height: 80vh; outline: none; 
+            font-size: 20px; font-weight: 300; line-height: 1.7; 
+            white-space: pre-wrap; font-family: 'Jost', sans-serif;
+            word-wrap: break-word;
+        }
+
+        b, strong { font-weight: 600 !important; }
+
+        .stats { position: fixed; bottom: 30px; right: 35px; font-size: 10px; opacity: 0.4; letter-spacing: 2px; }
+        
+        /* Zachování vzhledu roletek */
+        select option { background: #333; color: #fff; }
+        body.paper select option { background: #fff; color: #000; }
+    </style>
+</head>
+<body class="paper" id="body">
+
+    <div class="toolbar-wrapper">
+        <div class="toolbar">
+            <button id="btn-bold" type="button">B</button>
+            <button id="btn-italic" type="button" style="font-style: italic; font-family: serif; font-size: 18px;">/</button>
+            
+            <select id="size-select">
+                <option value="" disabled selected>Size</option>
+                <option value="16px">Small</option>
+                <option value="20px">Medium</option>
+                <option value="28px">Large</option>
+                <option value="40px">Huge</option>
+            </select>
+
+            <select id="space-select">
+                <option value="" disabled selected>Space</option>
+                <option value="1.3">Tight</option>
+                <option value="1.7">Normal</option>
+                <option value="2.3">Wide</option>
+            </select>
+
+            <button onclick="setTheme('paper')">Paper</button>
+            <button onclick="setTheme('night')">Night</button>
+            <button onclick="setTheme('klein')">Klein</button>
+
+            <button onclick="saveFile()" style="color: #007bff; opacity: 1; font-weight: 600;">Save</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="editor" contenteditable="true" spellcheck="false"></div>
+    </div>
+
+    <div class="stats">BLUE WRITER | <span id="wcnt">0</span> WORDS</div>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const btnBold = document.getElementById('btn-bold');
+        const btnItalic = document.getElementById('btn-italic');
+
+        // Čistý paste
+        editor.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+            document.execCommand('insertText', false, text);
+        });
+
+        function applyStyle(cmd, val = null) {
+            editor.focus();
+            document.execCommand(cmd, false, val);
+            updateUI();
+        }
+
+        btnBold.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('bold'); });
+        btnItalic.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('italic'); });
+
+        // NOVÁ, NEPRŮSTŘELNÁ ZMĚNA VELIKOSTI
+        document.getElementById('size-select').addEventListener('change', function(e) {
+            const sizeValue = e.target.value;
+            editor.focus();
+            
+            // Starý dobrý trik: Použijeme execCommand, aby vytvořil tag, a ten pak okamžitě upravíme
+            document.execCommand('fontSize', false, '7'); // 7 je dočasná značka
+            
+            const fontSpans = editor.querySelectorAll('font[size="7"]');
+            fontSpans.forEach(span => {
+                span.removeAttribute('size');
+                span.style.fontSize = sizeValue;
+                // Překlopíme font na span pro čistotu, pokud chceme
+                const newSpan = document.createElement('span');
+                newSpan.style.fontSize = sizeValue;
+                newSpan.innerHTML = span.innerHTML;
+                span.parentNode.replaceChild(newSpan, span);
+            });
+            
+            e.target.selectedIndex = 0;
+            updateUI();
+        });
+
+        document.getElementById('space-select').addEventListener('change', (e) => {
+            editor.style.lineHeight = e.target.value;
+            localStorage.setItem('bw-spacing', e.target.value);
+            e.target.selectedIndex = 0;
+            editor.focus();
+        });
+
+        function updateUI() {
+            btnBold.classList.toggle('active', document.queryCommandState('bold'));
+            btnItalic.classList.toggle('active', document.queryCommandState('italic'));
+            
+            const text = editor.innerText.trim();
+            document.getElementById('wcnt').innerText = text ? text.split(/\s+/).length : 0;
+            localStorage.setItem('bw-content', editor.innerHTML);
+        }
+
+        editor.addEventListener('input', updateUI);
+        editor.addEventListener('mouseup', updateUI);
+        editor.addEventListener('keyup', updateUI);
+        document.addEventListener('selectionchange', () => {
+            if (document.activeElement === editor) updateUI();
+        });
+
+        function setTheme(mode) {
+            document.body.className = mode;
+            localStorage.setItem('bw-theme', mode);
+        }
+
+        function saveFile() {
+            const text = editor.innerText;
+            const blob = new Blob([text], {type: 'text/plain'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `rukopis.txt`;
+            a.click();
+        }
+
+        window.onload = function() {
+            editor.innerHTML = localStorage.getItem('bw-content') || '';
+            setTheme(localStorage.getItem('bw-theme') || 'paper');
+            editor.style.lineHeight = localStorage.getItem('bw-spacing') || '1.7';
+            updateUI();
+            editor.focus();
+        };
+    </script>
+</body>
+</html>
