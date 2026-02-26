@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Blue Writer | v7.6</title>
+    <title>Blue Writer | v7.6.1</title>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
@@ -59,7 +59,6 @@
         select option { background: #333; color: #fff; }
         body.paper select option { background: #fff; color: #000; }
         
-        /* Skrytý input pro nahrávání */
         #file-input { display: none; }
     </style>
 </head>
@@ -67,7 +66,6 @@
 
     <div class="toolbar-wrapper">
         <div class="toolbar">
-            <button onclick="openFile()" title="Otevřít soubor">Open</button>
             <button id="btn-bold" type="button">B</button>
             <button id="btn-italic" type="button" style="font-style: italic; font-family: serif; font-size: 18px;">/</button>
             <button id="btn-list" type="button" title="Odrážky">• List</button>
@@ -91,7 +89,10 @@
             <button onclick="setTheme('night')">Night</button>
             <button onclick="setTheme('klein')">Klein</button>
 
-            <button onclick="saveFile()" style="color: #007bff; opacity: 1; font-weight: 600;">Save</button>
+            <div style="display: flex; gap: 15px; margin-left: 10px; padding-left: 15px; border-left: 1px solid rgba(128,128,128,0.2);">
+                <button onclick="openFile()" style="opacity: 0.8;">Open</button>
+                <button onclick="saveFile()" style="color: #007bff; opacity: 1; font-weight: 600;">Save</button>
+            </div>
         </div>
     </div>
 
@@ -110,7 +111,6 @@
         const btnList = document.getElementById('btn-list');
         const fileInput = document.getElementById('file-input');
 
-        // Čistý paste
         editor.addEventListener('paste', function(e) {
             e.preventDefault();
             const text = (e.clipboardData || window.clipboardData).getData('text/plain');
@@ -127,7 +127,6 @@
         btnItalic.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('italic'); });
         btnList.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('insertUnorderedList'); });
 
-        // Změna velikosti
         document.getElementById('size-select').addEventListener('change', function(e) {
             const sizeValue = e.target.value;
             editor.focus();
@@ -173,7 +172,6 @@
             localStorage.setItem('bw-theme', mode);
         }
 
-        // FUNKCE OTEVŘÍT
         function openFile() {
             fileInput.click();
         }
@@ -181,16 +179,12 @@
         fileInput.addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
-            
             const reader = new FileReader();
             reader.onload = function(e) {
-                const content = e.target.result;
-                // Převedeme prostý text na HTML entity (aby se zachovaly odřádkování)
-                editor.innerText = content;
+                editor.innerText = e.target.result;
                 updateUI();
             };
             reader.readAsText(file);
-            // Reset inputu pro další použití
             fileInput.value = '';
         });
 
