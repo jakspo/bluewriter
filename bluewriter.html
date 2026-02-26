@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Blue Writer | v7.5</title>
+    <title>Blue Writer | v7.6</title>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
@@ -25,9 +25,9 @@
 
         .toolbar {
             background: rgba(150, 150, 150, 0.15);
-            padding: 10px 35px; border-radius: 50px; 
+            padding: 10px 30px; border-radius: 50px; 
             backdrop-filter: blur(20px);
-            display: flex; gap: 25px; align-items: center; 
+            display: flex; gap: 20px; align-items: center; 
             border: 1px solid rgba(128,128,128,0.2);
             pointer-events: auto;
         }
@@ -51,21 +51,26 @@
             word-wrap: break-word;
         }
 
+        #editor ul { padding-left: 20px; }
         b, strong { font-weight: 600 !important; }
 
         .stats { position: fixed; bottom: 30px; right: 35px; font-size: 10px; opacity: 0.4; letter-spacing: 2px; }
         
-        /* Zachování vzhledu roletek */
         select option { background: #333; color: #fff; }
         body.paper select option { background: #fff; color: #000; }
+        
+        /* Skrytý input pro nahrávání */
+        #file-input { display: none; }
     </style>
 </head>
 <body class="paper" id="body">
 
     <div class="toolbar-wrapper">
         <div class="toolbar">
+            <button onclick="openFile()" title="Otevřít soubor">Open</button>
             <button id="btn-bold" type="button">B</button>
             <button id="btn-italic" type="button" style="font-style: italic; font-family: serif; font-size: 18px;">/</button>
+            <button id="btn-list" type="button" title="Odrážky">• List</button>
             
             <select id="size-select">
                 <option value="" disabled selected>Size</option>
@@ -90,6 +95,8 @@
         </div>
     </div>
 
+    <input type="file" id="file-input" accept=".txt">
+
     <div class="container">
         <div id="editor" contenteditable="true" spellcheck="false"></div>
     </div>
@@ -100,6 +107,8 @@
         const editor = document.getElementById('editor');
         const btnBold = document.getElementById('btn-bold');
         const btnItalic = document.getElementById('btn-italic');
+        const btnList = document.getElementById('btn-list');
+        const fileInput = document.getElementById('file-input');
 
         // Čistý paste
         editor.addEventListener('paste', function(e) {
@@ -116,26 +125,21 @@
 
         btnBold.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('bold'); });
         btnItalic.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('italic'); });
+        btnList.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('insertUnorderedList'); });
 
-        // NOVÁ, NEPRŮSTŘELNÁ ZMĚNA VELIKOSTI
+        // Změna velikosti
         document.getElementById('size-select').addEventListener('change', function(e) {
             const sizeValue = e.target.value;
             editor.focus();
-            
-            // Starý dobrý trik: Použijeme execCommand, aby vytvořil tag, a ten pak okamžitě upravíme
-            document.execCommand('fontSize', false, '7'); // 7 je dočasná značka
-            
+            document.execCommand('fontSize', false, '7');
             const fontSpans = editor.querySelectorAll('font[size="7"]');
             fontSpans.forEach(span => {
                 span.removeAttribute('size');
-                span.style.fontSize = sizeValue;
-                // Překlopíme font na span pro čistotu, pokud chceme
                 const newSpan = document.createElement('span');
                 newSpan.style.fontSize = sizeValue;
                 newSpan.innerHTML = span.innerHTML;
                 span.parentNode.replaceChild(newSpan, span);
             });
-            
             e.target.selectedIndex = 0;
             updateUI();
         });
@@ -150,6 +154,7 @@
         function updateUI() {
             btnBold.classList.toggle('active', document.queryCommandState('bold'));
             btnItalic.classList.toggle('active', document.queryCommandState('italic'));
+            btnList.classList.toggle('active', document.queryCommandState('insertUnorderedList'));
             
             const text = editor.innerText.trim();
             document.getElementById('wcnt').innerText = text ? text.split(/\s+/).length : 0;
@@ -167,6 +172,27 @@
             document.body.className = mode;
             localStorage.setItem('bw-theme', mode);
         }
+
+        // FUNKCE OTEVŘÍT
+        function openFile() {
+            fileInput.click();
+        }
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                // Převedeme prostý text na HTML entity (aby se zachovaly odřádkování)
+                editor.innerText = content;
+                updateUI();
+            };
+            reader.readAsText(file);
+            // Reset inputu pro další použití
+            fileInput.value = '';
+        });
 
         function saveFile() {
             const text = editor.innerText;
