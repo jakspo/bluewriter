@@ -4,67 +4,127 @@
     <meta charset="UTF-8">
     <title>Blue Writer | v7.6.1</title>
     <link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.4.21/mammoth.browser.min.js"></script>
-    <script src="https://unpkg.com/html-docx-js/dist/html-docx.js"></script>
     <style>
-        html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; }
-        body { 
-            font-family: 'Jost', sans-serif; 
-            transition: background 0.5s; 
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+        }
+        body {
+            font-family: 'Jost', sans-serif;
+            transition: background 0.5s;
             display: grid;
             grid-template-columns: 1fr minmax(auto, 1000px) 1fr;
         }
-        
-        body.paper { background: #fcfcfc; color: #1a1a1a; }
-        body.night { background: #121212; color: #f0f0f0; }
-        body.klein { background: #002fa7; color: #f5f5dc; }
+        body.paper {
+            background: #fcfcfc;
+            color: #1a1a1a;
+        }
+        body.night {
+            background: #121212;
+            color: #f0f0f0;
+        }
+        body.klein {
+            background: #002fa7;
+            color: #f5f5dc;
+        }
         .toolbar-wrapper {
-            position: fixed; top: 30px; left: 0; width: 100%;
-            display: flex; justify-content: center; z-index: 1000;
+            position: fixed;
+            top: 30px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            z-index: 1000;
             pointer-events: none;
         }
         .toolbar {
             background: rgba(150, 150, 150, 0.15);
-            padding: 10px 30px; border-radius: 50px; 
+            padding: 10px 30px;
+            border-radius: 50px;
             backdrop-filter: blur(20px);
-            display: flex; gap: 20px; align-items: center; 
-            border: 1px solid rgba(128,128,128,0.2);
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            border: 1px solid rgba(128, 128, 128, 0.2);
             pointer-events: auto;
         }
-        button, select {
-            background: none; border: none; color: inherit; 
-            font-family: 'Jost', sans-serif; cursor: pointer; 
-            font-size: 14px; font-weight: 500; letter-spacing: 1px; outline: none;
-            opacity: 0.5; transition: all 0.2s;
+        button,
+        select {
+            background: none;
+            border: none;
+            color: inherit;
+            font-family: 'Jost', sans-serif;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: 1px;
+            outline: none;
+            opacity: 0.5;
+            transition: all 0.2s;
         }
-        button.active { opacity: 1 !important; font-weight: 700; }
-        button:hover { opacity: 1; }
-        .container { grid-column: 2; width: 100%; margin-top: 140px; padding-bottom: 150px; }
-        
+        button.active {
+            opacity: 1 !important;
+            font-weight: 700;
+        }
+        button:hover {
+            opacity: 1;
+        }
+        .container {
+            grid-column: 2;
+            width: 100%;
+            margin-top: 140px;
+            padding-bottom: 150px;
+        }
         #editor {
-            width: 100%; min-height: 80vh; outline: none; 
-            font-size: 20px; font-weight: 300; line-height: 1.7; 
-            white-space: pre-wrap; font-family: 'Jost', sans-serif;
+            width: 100%;
+            min-height: 80vh;
+            outline: none;
+            font-size: 20px;
+            font-weight: 300;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            font-family: 'Jost', sans-serif;
             word-wrap: break-word;
         }
-        #editor ul { padding-left: 20px; }
-        b, strong { font-weight: 600 !important; }
-        .stats { position: fixed; bottom: 30px; right: 35px; font-size: 10px; opacity: 0.4; letter-spacing: 2px; }
-        
-        select option { background: #333; color: #fff; }
-        body.paper select option { background: #fff; color: #000; }
-        
-        #file-input { display: none; }
+        #editor ul {
+            padding-left: 20px;
+        }
+        b,
+        strong {
+            font-weight: 600 !important;
+        }
+        .stats {
+            position: fixed;
+            bottom: 30px;
+            right: 35px;
+            font-size: 10px;
+            opacity: 0.4;
+            letter-spacing: 2px;
+        }
+        select option {
+            background: #333;
+            color: #fff;
+        }
+        body.paper select option {
+            background: #fff;
+            color: #000;
+        }
+        #file-input {
+            display: none;
+        }
     </style>
 </head>
 <body class="paper" id="body">
     <div class="toolbar-wrapper">
         <div class="toolbar">
             <button id="btn-bold" type="button">B</button>
-            <button id="btn-italic" type="button" style="font-style: italic; font-family: serif; font-size: 18px;">/</button>
+            <button id="btn-italic" type="button"
+                style="font-style: italic; font-family: serif; font-size: 18px;">/</button>
             <button id="btn-center" type="button" title="Zarovnat na střed">≡</button>
             <button id="btn-list" type="button" title="Odrážky">• List</button>
-            
             <select id="size-select">
                 <option value="" disabled selected>Size</option>
                 <option value="16px">Small</option>
@@ -81,18 +141,14 @@
             <button onclick="setTheme('paper')">Paper</button>
             <button onclick="setTheme('night')">Night</button>
             <button onclick="setTheme('klein')">Klein</button>
-            <div style="display: flex; gap: 10px; margin-left: 10px; padding-left: 15px; border-left: 1px solid rgba(128,128,128,0.2);">
+            <div
+                style="display: flex; gap: 10px; margin-left: 10px; padding-left: 15px; border-left: 1px solid rgba(128,128,128,0.2);">
                 <button onclick="openFile()" style="opacity: 0.8;">Open</button>
-                <select id="save-format" style="opacity: 0.8; border: none; outline: none; margin-left: 5px;">
-                    <option value="txt">.txt</option>
-                    <option value="docx">.docx</option>
-                    <option value="doc">.doc</option>
-                </select>
                 <button onclick="saveFile()" style="opacity: 0.8;">Save</button>
             </div>
         </div>
     </div>
-    <input type="file" id="file-input" accept=".txt,.doc,.docx">
+    <input type="file" id="file-input" accept=".txt">
     <div class="container">
         <div id="editor" contenteditable="true" spellcheck="false"></div>
     </div>
@@ -104,7 +160,7 @@
         const btnCenter = document.getElementById('btn-center');
         const btnList = document.getElementById('btn-list');
         const fileInput = document.getElementById('file-input');
-        editor.addEventListener('paste', function(e) {
+        editor.addEventListener('paste', function (e) {
             e.preventDefault();
             const text = (e.clipboardData || window.clipboardData).getData('text/plain');
             document.execCommand('insertText', false, text);
@@ -116,8 +172,8 @@
         }
         btnBold.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('bold'); });
         btnItalic.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('italic'); });
-        btnCenter.addEventListener('mousedown', (e) => { 
-            e.preventDefault(); 
+        btnCenter.addEventListener('mousedown', (e) => {
+            e.preventDefault();
             if (document.queryCommandState('justifyCenter')) {
                 applyStyle('justifyLeft');
             } else {
@@ -125,7 +181,7 @@
             }
         });
         btnList.addEventListener('mousedown', (e) => { e.preventDefault(); applyStyle('insertUnorderedList'); });
-        document.getElementById('size-select').addEventListener('change', function(e) {
+        document.getElementById('size-select').addEventListener('change', function (e) {
             const sizeValue = e.target.value;
             editor.focus();
             document.execCommand('fontSize', false, '7');
@@ -151,7 +207,6 @@
             btnItalic.classList.toggle('active', document.queryCommandState('italic'));
             btnCenter.classList.toggle('active', document.queryCommandState('justifyCenter'));
             btnList.classList.toggle('active', document.queryCommandState('insertUnorderedList'));
-            
             const text = editor.innerText.trim();
             document.getElementById('wcnt').innerText = text ? text.split(/\s+/).length : 0;
             localStorage.setItem('bw-content', editor.innerHTML);
@@ -169,66 +224,28 @@
         function openFile() {
             fileInput.click();
         }
-        fileInput.addEventListener('change', function(e) {
+        fileInput.addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (!file) return;
-            const ext = file.name.split('.').pop().toLowerCase();
-            
-            if (ext === 'docx') {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    if (typeof mammoth !== 'undefined') {
-                        mammoth.convertToHtml({arrayBuffer: event.target.result})
-                            .then(function(result) {
-                                editor.innerHTML = result.value || '';
-                                updateUI();
-                            })
-                            .catch(function(err) {
-                                console.error(err);
-                                alert('Nelze načíst DOCX soubor.');
-                            });
-                    }
-                };
-                reader.readAsArrayBuffer(file);
-            } else {
-                const reader = new FileReader();
-                reader.onload = function(event) {
-                    if (ext === 'doc' && typeof event.target.result === 'string' && event.target.result.includes('<html')) {
-                        const parser = new DOMParser();
-                        const doc = parser.parseFromString(event.target.result, 'text/html');
-                        editor.innerHTML = doc.body.innerHTML;
-                    } else {
-                        editor.innerText = event.target.result;
-                    }
-                    updateUI();
-                };
-                reader.readAsText(file);
-            }
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                editor.innerText = event.target.result;
+                updateUI();
+            };
+            reader.readAsText(file);
             fileInput.value = '';
         });
         function saveFile() {
-            const format = document.getElementById('save-format').value;
             const text = editor.innerText;
-            const html = editor.innerHTML;
-            let blob, filename;
-            if (format === 'docx' && typeof htmlDocx !== 'undefined') {
-                const content = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head><body>' + html + '</body></html>';
-                blob = htmlDocx.asBlob(content);
-                filename = 'rukopis.docx';
-            } else if (format === 'doc') {
-                const content = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Rukopis</title></head><body>' + html + '</body></html>';
-                blob = new Blob([content], {type: 'application/msword'});
-                filename = 'rukopis.doc';
-            } else {
-                blob = new Blob([text], {type: 'text/plain'});
-                filename = 'rukopis.txt';
-            }
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = filename;
+            a.href = url;
+            a.download = 'rukopis.txt';
             a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-        window.onload = function() {
+        window.onload = function () {
             editor.innerHTML = localStorage.getItem('bw-content') || '';
             setTheme(localStorage.getItem('bw-theme') || 'paper');
             editor.style.lineHeight = localStorage.getItem('bw-spacing') || '1.7';
